@@ -1,5 +1,14 @@
 # squashfs-mount
 
+> [!CAUTION]
+> **This project is deprecated and is no longer maintained.**
+> squashfs-mount is installed setuid root. Running an unmaintained setuid-root
+> program is a security risk. Do not install it on new systems, and replace it
+> on the systems where it is installed.
+>
+> Use the `squashfs-mount` that the [uenv](https://github.com/eth-cscs/uenv)
+> project provides instead.
+
 `squashfs-mount <image>:<mountpoint> [<image>:<mountpoint>]...  -- <command> [args...]` is a small setuid binary that
 effectively runs `mount -n -o loop,nosuid,nodev,ro -t squashfs [image] [mountpoint]` in
 a mount namespace and then executes the given command as the normal user.
