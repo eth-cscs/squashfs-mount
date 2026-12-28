@@ -3,9 +3,9 @@ on: [push, pull_request]
 
 jobs:
   makefile:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
       - name: setup
         run: |
           sudo apt-get update -y
@@ -30,15 +30,15 @@ jobs:
           /bats-core-1.9.0/bin/bats ci/tests.bats
 
   meson:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
       - name: setup
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y ninja-build util-linux libmount-dev squashfs-tools
-          # can't install as user because we need `sudo meson install` later
-          sudo pip3 install meson
+          # meson from apt: Ubuntu 24.04 refuses a system-wide pip install
+          # (PEP 668), and `sudo meson install` below needs meson for root
+          sudo apt-get install -y meson ninja-build pkg-config util-linux libmount-dev squashfs-tools
           sudo mkdir -p /user-environment
           sudo mkdir -p /user-profilers
           sudo mkdir -p /user-tools
