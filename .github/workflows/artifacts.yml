@@ -6,14 +6,14 @@ on: [push, pull_request]
 
 jobs:
   rpm:
-    runs-on: ubuntu-20.04
-    container: registry.suse.com/bci/bci-base:15.3
+    runs-on: ubuntu-24.04
+    container: registry.suse.com/bci/bci-base:15.7
     steps:
       - name: setup-environment
         run: |
           zypper install -y libmount-devel gcc make rpm-build git sudo
       - name: clone
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
       - name: build-srpm
         run: |
           make rpm
@@ -21,21 +21,24 @@ jobs:
           sudo rpm --install "$(find rpm/RPMS -name '*.rpm' -type f -print -quit)"
           find rpm -name '*.rpm' -type f -exec cp {} . \;
       - name: upload-rpm
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: rpm
           path: '*.rpm'
 
   tag-release:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
     needs: rpm
+    # uploading to a release needs write access to the repository contents
+    permissions:
+      contents: write
     steps:
       - name: download-artifacts
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: rpm
       - name: release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         with:
           files: '*.rpm'
